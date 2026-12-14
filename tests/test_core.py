@@ -70,3 +70,16 @@ assert "How did you hear about us?" in pk["answers"] and pk["screen"]["verdict"]
 assert any("Stop before the final Submit" in r for r in pk["rules"])
 assert core.prepare_application("Acme", "QA", "Postman", pdf=False)["screen"]["verdict"] == "SKIP"  # already applied
 print("ok pack")
+
+# writing check
+human = ("I've tested mobile banking apps for four years. Most of my work is regression and API checks in Postman. "
+         "I can start in 30 days.")
+assert core.check_writing(human)["verdict"] == "reads natural", core.check_writing(human)
+bot = ("I am thrilled to apply for the role at [Company Name]. With a proven track record, I leverage cutting-edge tools "
+       "to deliver seamless quality — not just testing, but driving excellence. I hope this helps!")
+b = core.check_writing(bot)
+assert b["verdict"] == "likely AI" and any(s.startswith("placeholder") for s in b["strong"]), b
+mild = "I am excited to apply. I am a team player with a passion for quality."
+assert core.check_writing(mild)["verdict"] == "possibly AI-assisted", core.check_writing(mild)
+assert "writing_warnings" not in pk  # example answers are plain
+print("ok writing")

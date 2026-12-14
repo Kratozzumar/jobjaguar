@@ -5,21 +5,62 @@ It finds jobs, checks whether each one fits you, builds a CV for that job, and k
 
 You still apply yourself. The server never submits anything and never writes claims you didn't put in your CV.
 
+## What it can do
+
+**Find jobs**
+- Scans company job boards on Greenhouse, Lever, Ashby, SmartRecruiters and Workable, plus the Arbeitnow (Europe) and Remotive (remote) job boards, all at once.
+- Filters by job title, excluded titles, allowed and blocked locations, and posting age. Newest jobs come first.
+- Removes duplicate listings (the same job posted in several cities).
+- Marks jobs at companies you already applied to.
+- If one board is down, the rest of the scan still runs and the error is reported.
+
+**Screen each job**
+- Skips jobs that need a skill you've listed as missing (say, Selenium or Java).
+- Catches "fluent German required" or "Dutch speaking is a must", but not "German market experience is a plus".
+- Spots nationals-only, security-clearance, "no visa sponsorship" and "must already have the right to work" rules.
+- Flags jobs asking for more years than you set.
+- Notes useful words such as relocation, hybrid or contract without skipping the job.
+- Works on pasted job text or fetches a job URL for you.
+
+**Tailor your CV**
+- Builds a clean, ATS-friendly A4 PDF for each job.
+- Puts the bullets and skills that match the job first, using only what's already in your CV. It never adds or rewrites a claim.
+- Lists the skills that matched, so you know what to mention.
+
+**Prepare applications**
+- Hands Claude one pack per job: your details, your saved answers to common questions, the tailored CV, a fit check and the filling rules.
+- Claude fills the form in its own browser while you watch. It asks you when a required question isn't covered and stops before Submit, so you click it.
+- Never types passwords, creates accounts or solves CAPTCHAs.
+
+**Keep your writing human**
+- `check_writing` flags text that reads as machine-written: chatbot leftovers, `[Company Name]` placeholders, stock openers ("I am thrilled to apply"), buzzwords ("leverage", "seamless"), "not just X but Y" phrasing, heavy dashes, bold markdown and emoji.
+- Quotes each problem phrase and gives a verdict: reads natural, possibly AI-assisted, or likely AI. It never rewrites anything.
+- Checks your saved answers and CV summary automatically whenever an application is prepared.
+
+**Track everything**
+- One CSV of every application: date, company, role, location, source, link, CV used, status and notes.
+- Blocks duplicate company + role entries.
+- Status updates with dated notes (Applied → Interview → Offer, and so on).
+- Stats: totals by status, response rate, interviews and applications per day for the last week.
+
+**Private by design**
+- No API keys, accounts or logins. Every job source is a public feed.
+- Your profile, CV and tracker are plain files on your own computer.
+
 ## Tools
 
 | Tool | What it does |
 |---|---|
 | `setup` | Creates `~/.jobjaguar/` with an example `profile.json` and `cv.json` to edit |
-| `search_jobs` | Reads public job boards (Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Arbeitnow, Remotive) and filters by title, location and posting age |
-| `screen_job` | Flags blocked skills, languages you don't speak, nationals-only or clearance rules, too many years asked, and companies you already applied to |
-| `make_cv` | Makes a PDF CV for one job by reordering your own bullets and skills by relevance |
-| `prepare_application` | Gets one application ready: your details, your prepared answers, a tailored CV PDF to upload, a fit check, and the filling rules. Claude then fills the form in its browser while you watch, and you click Submit |
-| `log_application` | Adds an application to `applications.csv` |
-| `update_status` | Marks applications as Acknowledged, Interview, Rejected, and so on |
-| `list_applications` | Lists what's in the tracker |
-| `stats` | Totals by status, response rate, interviews, last 7 days |
-
-No API keys, logins or scraping behind sign-in walls. Every source is a public job feed.
+| `search_jobs` | Scans every board in your profile and returns matching jobs, newest first |
+| `screen_job` | Fit check for one job: skip reasons and notes |
+| `make_cv` | Tailored PDF CV for one job |
+| `prepare_application` | Details, answers, tailored CV, fit check, writing warnings and filling rules for one application |
+| `check_writing` | Flags phrases that make text read as machine-written |
+| `log_application` | Adds an application to the tracker |
+| `update_status` | Changes an application's status, with a note |
+| `list_applications` | Lists tracked applications, filtered by status or company |
+| `stats` | Totals, response rate, interviews, last 7 days |
 
 ## Install
 
@@ -80,6 +121,7 @@ Ask Claude to run `setup`, then edit the two files it creates.
 
 > Search for QA jobs from the last 7 days.
 > Screen the Ramp one.
+> Check my saved answers for anything that sounds machine-written.
 > Prepare the application and fill it in the browser.
 > (you check the form and click Submit)
 > Log it.

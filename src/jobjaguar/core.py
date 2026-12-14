@@ -301,6 +301,57 @@ def make_cv(job_description, slug, headline=None):
     return str(out), cv["_matched"][:10]
 
 
+# ---------- writing check ----------
+
+# Strong: things a person almost never leaves in a form answer.
+STRONG = {
+    "chatbot leftover": r"\b(?:i hope this helps|let me know if you(?:'d| would) like|as an ai\b|certainly! |here(?:'s| is) (?:a|an|your) "
+                        r"(?:draft|version|cover letter)|feel free to (?:adjust|customi[sz]e|tweak))",
+    "placeholder": r"\[(?:company|company name|your name|role|position|job title|hiring manager|date)[^\]]*\]|\{\{[^}]+\}\}",
+}
+# Weak: fine once, a sign when several stack up.
+BUZZ = ("delve leverage leveraging pivotal tapestry testament showcase showcasing foster fostering vibrant seamless seamlessly "
+        "robust synergy synergies spearhead spearheaded meticulous meticulously multifaceted holistic paramount realm "
+        "invaluable unwavering dynamic passionate thrive thriving cutting-edge game-changer navigate navigating elevate "
+        "empower empowering streamline underscore underscores commendable intricate").split()
+WEAK = {
+    "stock opener": r"\bi am (?:thrilled|excited|eager|delighted) to (?:apply|submit|express)|\bi am writing to express\b|"
+                    r"in today's (?:fast-paced|ever-evolving|dynamic)",
+    "stock closer": r"\b(?:i look forward to the opportunity to contribute|thank you for considering my application|"
+                    r"would be a valuable addition to your team)",
+    "not just X but Y": r"\bnot (?:just|only|merely) [^.;]{1,60}?,? but (?:also )?",
+    "puffery": r"\b(?:proven track record|results-driven|detail-oriented|team player|go-getter|wealth of experience|"
+               r"strong passion for|deep passion for|plays? a (?:crucial|key|vital|pivotal) role)\b",
+}
+
+
+def check_writing(text):
+    """Flag patterns that make a form answer, cover letter or CV text read as machine-written.
+    Rule-based and blunt: it points at phrases, it doesn't prove anything and doesn't rewrite."""
+    t = text or ""
+    low = t.lower()
+    strong = [f"{k}: \"{m.group(0).strip()}\"" for k, p in STRONG.items() for m in re.finditer(p, low)]
+    weak = [f"{k}: \"{m.group(0).strip()}\"" for k, p in WEAK.items() for m in re.finditer(p, low)]
+    words = [w for w in BUZZ if re.search(rf"\b{re.escape(w)}\b", low)]
+    if words:
+        weak.append("buzzwords: " + ", ".join(words))
+    n = max(len(t.split()), 1)
+    dashes = t.count("—") + t.count(" – ")
+    if dashes >= 2 or (dashes and n < 60):
+        weak.append(f"{dashes} long dash(es); plain commas or full stops read more natural")
+    if re.search(r"\*\*[^*]+\*\*", t):
+        weak.append("bold markdown (**...**) left in plain text")
+    if re.search(r"[\U0001F300-\U0001FAFF✅✨]", t):
+        weak.append("emoji")
+    if len(re.findall(r"\b\w+, \w+(?: \w+)?,? and \w+", low)) >= 2:
+        weak.append("several lists of three")
+    score = 3 * len(strong) + len(weak) + max(len(words) - 1, 0)
+    verdict = "likely AI" if strong or score >= 5 else "possibly AI-assisted" if score >= 2 else "reads natural"
+    return {"verdict": verdict, "strong": strong, "weak": weak,
+            "tip": "Cut the flagged phrases and say the plain fact instead (what you did, with what, and the result)."
+            if verdict != "reads natural" else ""}
+
+
 # ---------- application pack ----------
 
 FILL_RULES = [
@@ -328,6 +379,10 @@ def prepare_application(company, role, job_description="", url="", slug="", pdf=
     pack = {"company": company, "role": role, "url": url, "applicant": a, "answers": answers,
             "cv_summary": cv.get("summary", ""), "screen": screen(job_description, company, prof["screen"]),
             "cv_pdf": None, "rules": FILL_RULES}
+    texts = {**{f"answer: {q}": v for q, v in answers.items()}, "cv summary": cv.get("summary", "")}
+    flags = {k: c for k, v in texts.items() if (c := check_writing(v))["verdict"] != "reads natural"}
+    if flags:
+        pack["writing_warnings"] = flags  # show these to the person before using the text
     if pdf and job_description:
         try:
             pack["cv_pdf"], pack["matched_skills"] = make_cv(job_description, slug or f"{company}-{role}")

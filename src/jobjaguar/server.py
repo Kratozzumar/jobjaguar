@@ -62,6 +62,14 @@ def prepare_application(company: str, role: str, job_description: str = "", url:
 
 
 @mcp.tool()
+def check_writing(text: str) -> dict:
+    """Check a form answer, cover letter or CV text for phrases that make it read as machine-written
+    (chatbot leftovers, placeholders, stock openers, buzzwords, heavy dashes). Quotes each one.
+    It never rewrites: show the flags to the person and let them fix the wording themselves."""
+    return core.check_writing(text)
+
+
+@mcp.tool()
 def log_application(company: str, role: str, location: str = "", source: str = "", url: str = "",
                     cv: str = "", notes: str = "") -> dict:
     """Record a submitted application in applications.csv. Skips exact company+role duplicates."""
