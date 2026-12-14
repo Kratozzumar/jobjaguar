@@ -1,7 +1,7 @@
 """Job search core: job sources, screening, CV tailoring, tracker.
 
-Stdlib only; PDF export needs Playwright. All user data lives in JOBHUNT_HOME
-(default ~/.jobhunt): profile.json, cv.json, applications.csv, cvs/.
+Stdlib only; PDF export needs Playwright. All user data lives in JOBJAGUAR_HOME
+(default ~/.jobjaguar): profile.json, cv.json, applications.csv, cvs/.
 """
 import concurrent.futures as cf
 import copy
@@ -16,10 +16,10 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-HOME = Path(os.environ.get("JOBHUNT_HOME", Path.home() / ".jobhunt"))
+HOME = Path(os.environ.get("JOBJAGUAR_HOME", Path.home() / ".jobjaguar"))
 EXAMPLES = Path(__file__).parent / "examples"
 TRACKER_FIELDS = ["date", "company", "role", "location", "source", "url", "cv", "status", "notes"]
-UA = {"User-Agent": "jobhunt-mcp/0.1"}
+UA = {"User-Agent": "jobjaguar/0.1"}
 
 
 # ---------- files ----------
@@ -299,6 +299,41 @@ def make_cv(job_description, slug, headline=None):
         page.pdf(path=str(out), format="A4", margin={"top": "14mm", "bottom": "14mm", "left": "16mm", "right": "16mm"})
         b.close()
     return str(out), cv["_matched"][:10]
+
+
+# ---------- application pack ----------
+
+FILL_RULES = [
+    "The person is watching and applies themselves. Fill one form at a time, with real clicks and typing.",
+    "Use only the values in `applicant`, `answers` and the CV. Never invent experience, dates, numbers or employers.",
+    "If a required question isn't covered here, stop and ask the person. Write nothing on their behalf.",
+    "Keep free-text answers short and plain, in the person's own words from `answers`.",
+    "Tick only the consent boxes the form requires. Decline optional cookies and marketing.",
+    "Never type passwords, create accounts, or solve CAPTCHAs. Leave those to the person.",
+    "Stop before the final Submit. The person reviews the form and clicks it. Then call log_application.",
+]
+
+
+def prepare_application(company, role, job_description="", url="", slug="", pdf=True):
+    """Everything needed to fill one application by hand: details, answers, tailored CV, screening, rules."""
+    prof = load("profile.json")
+    if not job_description and url:
+        try:
+            job_description = get_text(url)
+        except Exception:  # still useful without the text; screening will say UNKNOWN
+            job_description = ""
+    a = dict(prof.get("applicant", {}))
+    answers = a.pop("answers", {})
+    cv = load("cv.json")
+    pack = {"company": company, "role": role, "url": url, "applicant": a, "answers": answers,
+            "cv_summary": cv.get("summary", ""), "screen": screen(job_description, company, prof["screen"]),
+            "cv_pdf": None, "rules": FILL_RULES}
+    if pdf and job_description:
+        try:
+            pack["cv_pdf"], pack["matched_skills"] = make_cv(job_description, slug or f"{company}-{role}")
+        except ImportError:
+            pack["cv_pdf_note"] = "Install the [pdf] extra for tailored PDFs."
+    return pack
 
 
 # ---------- tracker ----------

@@ -1,0 +1,128 @@
+{
+  "applicant": {
+    "first_name": "Alex",
+    "last_name": "Example",
+    "email": "alex@example.com",
+    "phone": "+00 000 000 000",
+    "city": "City",
+    "country": "Country",
+    "linkedin": "https://linkedin.com/in/alex-example",
+    "portfolio": "",
+    "years_experience": "5",
+    "notice_period": "30 days",
+    "current_title": "QA Engineer",
+    "salary_expectation": "Write what you'd say, e.g. 3,000 USD per month for remote",
+    "needs_visa_sponsorship": "Yes",
+    "willing_to_relocate": "Yes",
+    "work_authorization": "Describe where you can already work, if anywhere",
+    "answers": {
+      "Why are you interested in this role?": "Leave blank to answer each one yourself, or write a short answer in your own words.",
+      "How did you hear about us?": "Company website"
+    }
+  },
+  "search": {
+    "titles": [
+      "QA Engineer",
+      "Software Tester",
+      "Test Analyst",
+      "QA Analyst",
+      "Quality Assurance",
+      "Manual Tester",
+      "Mobile QA"
+    ],
+    "exclude_titles": [
+      "Director",
+      "Head of",
+      "Intern",
+      "Principal",
+      "SDET",
+      "Penetration",
+      "Food",
+      "Construction"
+    ],
+    "locations": [
+      "Remote",
+      "Europe",
+      "EMEA",
+      "Netherlands",
+      "Ireland",
+      "United Kingdom",
+      "Germany",
+      "Poland",
+      "Portugal",
+      "Spain",
+      "United Arab Emirates",
+      "Dubai",
+      "Saudi Arabia",
+      "Qatar",
+      "Singapore",
+      "Malaysia",
+      "Australia"
+    ],
+    "blocked_locations": [
+      "United States",
+      "Canada"
+    ],
+    "max_age_days": 14
+  },
+  "screen": {
+    "blocked_skills": [
+      "Selenium",
+      "Playwright",
+      "Cypress",
+      "Appium",
+      "WebdriverIO",
+      "Java",
+      "C#"
+    ],
+    "languages_i_lack": [
+      "German",
+      "Dutch",
+      "French",
+      "Arabic",
+      "Polish",
+      "Portuguese",
+      "Spanish",
+      "Italian"
+    ],
+    "max_years": 7,
+    "flag_terms": [
+      "visa sponsorship",
+      "relocation",
+      "on-site",
+      "hybrid",
+      "contract"
+    ]
+  },
+  "companies": [
+    {
+      "name": "GitLab",
+      "ats": "greenhouse",
+      "slug": "gitlab"
+    },
+    {
+      "name": "Ramp",
+      "ats": "ashby",
+      "slug": "ramp"
+    },
+    {
+      "name": "Palantir",
+      "ats": "lever",
+      "slug": "palantir"
+    },
+    {
+      "name": "Freshworks",
+      "ats": "smartrecruiters",
+      "slug": "Freshworks"
+    },
+    {
+      "name": "Robusta",
+      "ats": "workable",
+      "slug": "robusta"
+    }
+  ],
+  "boards": [
+    "arbeitnow",
+    "remotive"
+  ]
+}

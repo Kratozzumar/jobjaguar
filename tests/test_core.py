@@ -5,9 +5,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-os.environ["JOBHUNT_HOME"] = tempfile.mkdtemp()
+os.environ["JOBJAGUAR_HOME"] = tempfile.mkdtemp()
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
-from jobhunt_mcp import core  # noqa: E402
+from jobjaguar import core  # noqa: E402
 
 core.init_home()
 prof = core.load("profile.json")
@@ -62,3 +62,11 @@ except ValueError:
 s = core.stats()
 assert s["total"] == 1 and s["interviews"] == 1 and s["response_rate"] == 1.0
 print("ok")
+
+# application pack (no PDF so it runs offline)
+pk = core.prepare_application("Globex", "QA Analyst", "Manual testing with Postman.", pdf=False)
+assert pk["applicant"]["email"] == "alex@example.com" and "answers" not in pk["applicant"]
+assert "How did you hear about us?" in pk["answers"] and pk["screen"]["verdict"] == "OK"
+assert any("Stop before the final Submit" in r for r in pk["rules"])
+assert core.prepare_application("Acme", "QA", "Postman", pdf=False)["screen"]["verdict"] == "SKIP"  # already applied
+print("ok pack")

@@ -3,9 +3,9 @@ from mcp.server.mcpserver import MCPServer
 
 from . import core
 
-mcp = MCPServer("jobhunt", instructions=(
-    "Job search helper. Run `setup` first. Workflow: search_jobs -> screen_job -> make_cv -> the person applies "
-    "themselves -> log_application. Never submit applications for the person, never invent experience, and "
+mcp = MCPServer("jobjaguar", instructions=(
+    "Job search helper. Run `setup` first. Workflow: search_jobs -> screen_job -> prepare_application -> fill the form in the browser "
+    "while the person watches; they click Submit -> log_application. Never submit applications for the person, never invent experience, and "
     "write any form answers in their own plain voice from cv.json only."))
 
 
@@ -48,6 +48,17 @@ def make_cv(job_description: str, slug: str, headline: str = "") -> dict:
     by relevance; it never adds or rewrites claims. slug names the output folder (e.g. company-role)."""
     path, matched = core.make_cv(job_description, slug, headline or None)
     return {"pdf": path, "matched_skills": matched}
+
+
+@mcp.tool()
+def prepare_application(company: str, role: str, job_description: str = "", url: str = "", slug: str = "") -> dict:
+    """Get everything needed to fill one job application in the browser: the person's details, their
+    prepared answers, a tailored CV PDF to upload, a fit check, and the rules for filling.
+
+    Use your own browser tools to fill the form while the person watches. Follow `rules`: use only these
+    values, ask the person about anything not covered, and stop before Submit so they click it themselves.
+    """
+    return core.prepare_application(company, role, job_description, url, slug)
 
 
 @mcp.tool()
