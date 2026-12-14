@@ -1,0 +1,20 @@
+{
+  "name": "Alex Example",
+  "headline": "QA Engineer | Manual, Mobile & API Testing",
+  "contact": "City, Country · +00 000 000 000 · alex@example.com · linkedin.com/in/alex-example",
+  "summary": "Write two or three plain sentences about your experience. Only real facts: the tool reorders, it never writes for you.",
+  "skills": {
+    "Testing": ["Manual Testing", "Regression Testing", "API Testing (Postman)", "Mobile Testing (iOS/Android)"],
+    "Tools": ["Jira", "TestRail", "Postman", "SQL"],
+    "Domains": ["Fintech", "E-commerce"]
+  },
+  "jobs": [
+    {"title": "QA Engineer", "dates": "Jan 2023 - Present", "org": "Company A · City",
+     "bullets": ["Tested web and mobile releases every two weeks.", "Wrote and maintained 300 test cases in TestRail.",
+                 "Checked REST APIs with Postman collections."]},
+    {"title": "Software Tester", "dates": "Jun 2020 - Dec 2022", "org": "Company B · City",
+     "bullets": ["Ran regression on a payments app.", "Logged and verified defects in Jira."]}
+  ],
+  "education": ["BSc in Computer Science, Example University"],
+  "languages": ["English (Fluent)"]
+}
